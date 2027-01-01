@@ -1,8 +1,8 @@
 <div class="container">
   <h2>Possible Missing Check-ins</h2>
   <p class="text-muted mb-3">
-    These books are still checked out but the student has returned books after this checkout date —
-    they may have been returned without being scanned in.
+    These books are still checked out, and the student has a later checkout. They may have been returned
+    without being scanned in. The possible volunteer is the person who recorded the next checkout on a later day.
   </p>
   <div class="mb-3">
     <button class="btn btn-primary" (click)="runReport()" [disabled]="loading">
@@ -11,6 +11,7 @@
     </button>
   </div>
   <div *ngIf="hasRun && !loading">
+    <p>Possible missing books: {{ rows.length }}</p>
     <p *ngIf="rows.length === 0" class="text-muted">No data found.</p>
     <table class="table table-striped table-hover" *ngIf="rows.length > 0">
       <thead>
@@ -25,6 +26,7 @@
           <th style="cursor:pointer" (click)="sort('readingLevel')">Reading Level{{ getSortIndicator('readingLevel') }}</th>
           <th>Box Number</th>
           <th style="cursor:pointer" (click)="sort('checkedOutDate')">Checked Out{{ getSortIndicator('checkedOutDate') }}</th>
+          <th>Possible Volunteer</th>
         </tr>
       </thead>
       <tbody>
@@ -39,6 +41,7 @@
           <td>{{ row.readingLevel }}</td>
           <td>{{ row.boxNumber }}</td>
           <td>{{ row.checkedOutDate | utcDate | date:'shortDate' }}</td>
+          <td>{{ row.possibleVolunteer || 'Unknown' }}</td>
         </tr>
       </tbody>
     </table>

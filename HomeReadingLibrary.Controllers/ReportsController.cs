@@ -135,7 +135,7 @@ namespace HomeReadingLibrary.Controllers.Controllers
                 // Only open (not checked in) checkouts
                 new BsonDocument("$match", new BsonDocument("checkedInDate", BsonNull.Value)),
 
-                // Find later check-ins by same student in currentreservations
+                // Find the student's next later checkout, including already returned books.
                 new BsonDocument("$lookup", new BsonDocument
                 {
                     { "from", "currentreservations" },
@@ -153,15 +153,20 @@ namespace HomeReadingLibrary.Controllers.Controllers
                                     new BsonDocument("$eq",  new BsonArray { "$studentBarCode", "$$studentId" }),
                                     new BsonDocument("$gt",  new BsonArray { "$checkedOutDate", "$$checkoutDate" })
                                 }))),
+                            new BsonDocument("$sort", new BsonDocument
+                            {
+                                { "checkedOutDate", 1 },
+                                { "createdDate", 1 },
+                                { "_id", 1 }
+                            }),
                             new BsonDocument("$limit", 1)
                         }
                     },
-                    { "as", "laterCheckins" }
+                    { "as", "nextCheckout" }
                 }),
 
-                // Keep only checkouts where a later check-in exists
-                new BsonDocument("$match", new BsonDocument("laterCheckins.0",
-                    new BsonDocument("$exists", true))),
+                // Preserve the report's existing requirement for a later checkout.
+                new BsonDocument("$unwind", "$nextCheckout"),
 
                 // Flatten embedded subdoc fields to top-level aliases
                 new BsonDocument("$project", new BsonDocument
@@ -175,7 +180,8 @@ namespace HomeReadingLibrary.Controllers.Controllers
                     { "boxNumber",        "$bookCopy.boxNumber" },
                     { "studentBarCode",   "$studentBarCode" },
                     { "teacherName",      "$student.teacherName" },
-                    { "grade",            "$student.grade" }
+                    { "grade",            "$student.grade" },
+                    { "possibleVolunteer", "$nextCheckout.checkOutBy.name" }
                 }),
 
                 // Sort by student name then checkout date
@@ -205,7 +211,8 @@ namespace HomeReadingLibrary.Controllers.Controllers
                     BoxNumber        = BsonToString(doc.GetValue("boxNumber",        BsonNull.Value)),
                     StudentBarCode   = BsonToString(doc.GetValue("studentBarCode",   BsonNull.Value)),
                     TeacherName      = BsonToString(doc.GetValue("teacherName",      BsonNull.Value)),
-                    Grade            = BsonToString(doc.GetValue("grade",            BsonNull.Value))
+                    Grade            = BsonToString(doc.GetValue("grade",            BsonNull.Value)),
+                    PossibleVolunteer = BsonToString(doc.GetValue("possibleVolunteer", BsonNull.Value))
                 });
             }
             return results;

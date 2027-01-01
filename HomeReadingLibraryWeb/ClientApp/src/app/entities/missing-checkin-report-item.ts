@@ -9,4 +9,5 @@ export interface MissingCheckinReportItem {
   readingLevel: string;
   boxNumber: string;
   checkedOutDate: string;
+  possibleVolunteer: string | null;
 }
