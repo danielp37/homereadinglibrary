@@ -12,5 +12,6 @@ namespace HomeReadingLibrary.Domain.Entities
         public string StudentBarCode { get; set; }
         public string TeacherName { get; set; }
         public string Grade { get; set; }
+        public string PossibleVolunteer { get; set; }
     }
 }

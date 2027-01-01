@@ -22,7 +22,8 @@ describe('MissingCheckinsReportComponent', () => {
       bookCopyBarCode: 'BC001',
       readingLevel: 'B',
       boxNumber: '12',
-      checkedOutDate: '2024-01-15T00:00:00Z'
+      checkedOutDate: '2024-01-15T00:00:00Z',
+      possibleVolunteer: 'Jane Volunteer'
     },
     {
       studentFirstName: 'Sara',
@@ -34,7 +35,8 @@ describe('MissingCheckinsReportComponent', () => {
       bookCopyBarCode: 'BC002',
       readingLevel: 'C',
       boxNumber: '7',
-      checkedOutDate: '2024-02-20T00:00:00Z'
+      checkedOutDate: '2024-02-20T00:00:00Z',
+      possibleVolunteer: null
     }
   ];
 
@@ -118,6 +120,21 @@ describe('MissingCheckinsReportComponent', () => {
       expect(headers).toContain('Grade');
       expect(headers).toContain('Student Barcode');
     });
+
+    it('shows the book count and possible volunteer, including unknown volunteers', () => {
+      domFixture.detectChanges();
+      const compiled: HTMLElement = domFixture.nativeElement;
+      expect(compiled.textContent).toContain('Possible missing books: 2');
+      const rows = compiled.querySelectorAll('tbody tr');
+      expect(rows[0].textContent).toContain('Jane Volunteer');
+      expect(rows[1].textContent).toContain('Unknown');
+    });
+
+    it('shows a zero count when the report has no results', () => {
+      domComponent.rows = [];
+      domFixture.detectChanges();
+      expect((domFixture.nativeElement as HTMLElement).textContent).toContain('Possible missing books: 0');
+    });
   });
 
   describe('sorting', () => {
@@ -131,7 +148,8 @@ describe('MissingCheckinsReportComponent', () => {
       bookCopyBarCode: 'BC003',
       readingLevel: 'B',
       boxNumber: '5',
-      checkedOutDate: '2024-03-10T00:00:00Z'
+      checkedOutDate: '2024-03-10T00:00:00Z',
+      possibleVolunteer: null
     };
 
     it('should have sortColumn as empty string and sortDirection as asc initially', () => {
